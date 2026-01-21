@@ -1,0 +1,28 @@
+version: '3'
+services:
+    postgres:
+        image: postgres:latest
+        container_name: trypass_core_postgres
+        environment:
+            POSTGRES_USER: anchori
+            POSTGRES_PASSWORD: root
+            POSTGRES_DB: trypass
+        ports:
+            - '5432:5432'
+        volumes:
+            - ./pg_data:/var/lib/postgresql/data
+        restart: always
+
+    redis:
+        image: redis:latest
+        container_name: redis_container
+        ports:
+            - "6379:6379" # Redis по умолчанию работает на порту 6379
+        volumes:
+            - ./redis_data:/data # Сохранение данных Redis на локальном диске
+        restart: unless-stopped
+        healthcheck:
+            test: [ "CMD", "redis-cli", "ping" ]
+            interval: 30s
+            timeout: 10s
+            retries: 5
